@@ -1,8 +1,21 @@
-/* Operació Solstici — app.js (esquelet)
-   Completa les funcions seguint l'ordre de les tasques del README.md.
-   Normes: noms en català, textContent (mai innerHTML), bucle for...of,
-   createElement, appendChild, addEventListener i localStorage.
-   No facis servir map, filter, reduce, sort, class, fetch, async ni await. */
+/*
+  Operació Solstici — Lògica de l'aplicació
+  Clau: operacio_solstici_estat
+  Esquema JSON de l'estat inicial:
+  {
+    "districteActiu": "Tots",
+    "prioritatActiva": "Totes",
+    "cerca": "",
+    "ordreActiu": "cap",
+    "tornActiu": 1,
+    "tema": "nit",
+    "enllestides": [],
+    "inventari": { "llacos": 8, "mantes": 5, "torxes": 5 },
+    "historial": [],
+    "notes": ""
+  }
+*/
+
 
 const CLAU_ESTAT = "operacio_solstici_estat";
 
@@ -31,17 +44,82 @@ let estat = {
 };
 
 function carregarEstat() {
-  // TODO 1: Llegeix localStorage amb la clau CLAU_ESTAT.
-  // Si no hi ha res o el text no és JSON vàlid, deixa l'estat inicial.
-  // Valida cada camp abans de copiar-lo a estat:
-  // districteActiu (DISTRICTES), prioritatActiva (PRIORITATS),
-  // ordreActiu (ORDENACIONS), cerca (text), tornActiu (1, 2 o 3),
-  // tema ("nit" o "clar"), enllestides (array), inventari (nombres >= 0
-  // per a CLAUS_INVENTARI), historial (array) i notes (text).
+  // Llegeix i valida l'estat desat a localStorage i actualitza els camps valids d'estat.
+
+  let text_desat = localStorage.getItem(CLAU_ESTAT);
+
+  if (!text_desat) {
+    return;
+  }
+
+
+  let dades;
+
+  try {
+    dades = JSON.parse(text_desat);
+  } catch (error) {
+    return;
+  }
+
+  if (!dades || typeof dades !== "object") {
+    return;
+  }
+
+
+  if (DISTRICTES.indexOf(dades.districteActiu) !== -1) {
+    estat.districteActiu = dades.districteActiu;
+  }
+  
+  if (PRIORITATS.indexOf(dades.prioritatActiva) !== -1) {
+    estat.prioritatActiva = dades.prioritatActiva;
+  }
+
+  if (ORDENACIONS.indexOf(dades.ordreActiu) !== -1) {
+    estat.ordreActiu = dades.ordreActiu
+  }
+
+  if (typeof dades.cerca === "string") {
+    estat.cerca = dades.cerca;
+  }
+
+  if (typeof dades.notes === "string") {
+    estat.notes = dades.notes;
+  }
+
+  if (dades.tornActiu === 1 || dades.tornActiu === 2 || dades.tornActiu === 3) {
+    estat.tornActiu = dades.tornActiu;
+  }
+
+  if (dades.tema === "nit" || dades.tema === "clar") {
+    estat.tema = dades.tema;
+  }
+
+  if (Array.isArray(dades.enllestides)) {
+    estat.enllestides = dades.enllestides;
+  }
+
+  if (Array.isArray(dades.historial)) {
+    estat.historial = dades.historial;
+  }
+
+  if (dades.inventari && typeof dades.inventari === "object") {
+  for (const clau of CLAUS_INVENTARI) {
+    let quantitat = dades.inventari[clau];
+    if (typeof quantitat === "number" && quantitat >= 0) {
+      estat.inventari[clau] = quantitat;
+    }
+  }
+}
+
+
 }
 
 function desarEstat() {
-  // TODO 1: Desa estat a localStorage amb CLAU_ESTAT i JSON.stringify.
+  // Converteix l'estat actual a text JSON i el desa a localStorage.
+
+  let text_estat = JSON.stringify(estat);
+  localStorage.setItem(CLAU_ESTAT, text_estat);
+
 }
 
 function esEnllestida(id) {
