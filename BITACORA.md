@@ -2,3 +2,6 @@
 Al principi em costava la sintaxi de JavaScript i algunes coses de la seva lògica com per exemple en el moment de validar les llistes perquè typeof retorna "object" i he hagut de fer servir Array.isArray().
 He decidit sortir ràpid de carregarEstat() amb un return si no hi ha res desat o si falla el JSON.parse() dins del try/catch per no perdre els valors per defecte.
 
+**29/12/2026:** Avui he completat els filtres de torn, districte, prioritat i cerca (pintarCartes), afegint també el canvi visual dels botons. Per a l'ordenació de la Tasca 3 sense fer servir sort(), he decidit crear dos bucles de for anidats que el que fan es recórrer el valors posibles, y despres comprobar si la prioritat o el pes coincideixen i afegir-les a la nova llista, mantenint així l'ordre original en cas d'empat.
+
+
