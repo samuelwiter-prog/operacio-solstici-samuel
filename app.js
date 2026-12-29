@@ -164,26 +164,89 @@ function pintarHistorial() {
   // Si no, crea un li amb textContent per a cada acció.
 }
 
+
 function ordenarCartes(llista) {
-  // TODO 3: Ordena la llista segons estat.ordreActiu sense fer servir sort().
-  // "cap" -> deixa l'ordre original.
-  // "prioritat" -> alta, mitjana, baixa (mantén l'ordre entre empatats).
-  // "pes" -> de més pes a menys pes (mantén l'ordre entre empatats).
-  // La forma d'ordenar-la és decisió teva.
+  // Ordena una llista de cartes per prioritat o pes sense modificar estat i retorna la llista ordenada.
+  
+
+  if (estat.ordreActiu === "cap") {
+    return llista;
+  }
+
+
+  let resultat = [];
+
+  if (estat.ordreActiu === "prioritat") {
+
+    let ordrePrioritats = ["alta", "mitjana", "baixa"];
+
+    for (const nivell of ordrePrioritats) {
+
+      for (const carta of llista) {
+        if (carta.prioritat === nivell) {
+          resultat.push(carta);
+        }
+      }
+    }
+    return resultat;
+  }
+
+
+  if (estat.ordreActiu === "pes") {
+
+    let ordrePesos = [6, 5, 4, 3, 2, 1];
+
+    for (const pes of ordrePesos) {
+
+      for (const carta of llista) {
+        if (carta.pesKg === pes) {
+          resultat.push(carta);
+        }
+      }
+    }
+    return resultat;
+  }
+
+
 }
 
+
 function pintarCartes() {
-  // Base mínima: ja es veuen les targetes del torn actiu perquè la pàgina
-  // no arrenqui buida. Completa els filtres, l'ordenació, els estats,
-  // l'aria-label i el clic del botó.
+  // Filtra, ordena i pinta les targetes del torn actiu al DOM. No modifica estat ni retorna res.
+
+
   const llista = document.querySelector("#llistaCartes");
   llista.textContent = "";
+
+  let cartes_filtrades = []
 
   for (const carta of CARTES) {
     if (carta.torn !== estat.tornActiu) {
       continue;
     }
+    if (estat.districteActiu !== "Tots" && carta.districte !== estat.districteActiu) {
+      continue;
+    }
+    if (estat.prioritatActiva !== "Totes" && carta.prioritat !== estat.prioritatActiva) {
+      continue;
+    }
+    
+    let text_cerca = estat.cerca.trim().toLowerCase();
 
+    if (text_cerca !== "") {
+      let dest = carta.destinatari.toLowerCase();
+      let codi = carta.codi.toLowerCase();
+      if (dest.indexOf(text_cerca) === -1 && codi.indexOf(text_cerca) === -1) {
+        continue;
+      }
+    } 
+
+    cartes_filtrades.push(carta)
+  }
+  
+  let cartes_ordenades = ordenarCartes(cartes_filtrades)
+
+  for (const carta of cartes_ordenades) {
     const targeta = document.createElement("li");
     targeta.className = "carta";
 
@@ -208,25 +271,39 @@ function pintarCartes() {
     const detall = document.createElement("p");
     detall.className = "carta__detall";
     detall.textContent =
-      carta.districte + " · " + carta.pesKg + " kg · " + NOMS_INVENTARI[carta.requereix];
+    carta.districte + " · " + carta.pesKg + " kg · " + NOMS_INVENTARI[carta.requereix];
 
     const boto = document.createElement("button");
     boto.type = "button";
     boto.className = "boto boto--carta";
     boto.textContent = "Marca com a enllestida";
+    if (estat.enllestides.indexOf(carta.id) !== -1) {
+      boto.textContent = "Desfés";
+      targeta.classList.add("carta--enllestida");
+      boto.setAttribute("aria-label", "Desfés " + carta.destinatari);
+    } else {
+      boto.textContent = "Marca com a enllestida";
+      boto.setAttribute("aria-label", "Marca com a enllestida " + carta.destinatari);
+    }
 
     targeta.appendChild(capcalera);
     targeta.appendChild(destinatari);
     targeta.appendChild(detall);
     targeta.appendChild(boto);
     llista.appendChild(targeta);
+
   }
 
-  // TODO 2: Afegeix els filtres de torn, districte, prioritat i cerca,
-  // l'ordenació, la classe carta--enllestida, el text Desfés, l'aria-label,
-  // el missatge a #missatgeEstat i el listener del botó (TODO 7).
-  // La base només pinta les cartes del torn actiu sense filtrar ni ordenar.
+  const missatge = document.querySelector("#missatgeEstat");
+  if (cartes_ordenades.length === 0) {
+    missatge.textContent = "No s'ha trobat cap carta amb aquests filtres.";
+  }  else {
+    missatge.textContent = "";
+  }
+
+
 }
+
 
 function canviarDistricte(event) {
   // TODO 6: estat.districteActiu = event.target.value; desa i repinta.
