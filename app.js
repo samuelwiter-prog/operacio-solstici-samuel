@@ -132,36 +132,121 @@ function trobarCarta(id) {
 }
 
 function calcularCarregaTorn(torn) {
-  // TODO 4: Recorre CARTES amb for...of i suma pesKg de les cartes
-  // del torn indicat que són a estat.enllestides.
+  // Calcula i retorna el pes total en kg de les cartes enllestides d'un torn concret; no modifica estat.
+
+  let suma = 0;
+  for (const carta of CARTES) {
+    if (carta.torn === torn && estat.enllestides.indexOf(carta.id) !== -1) {
+      suma = suma + carta.pesKg;
+    }
+  }
+  return suma;
+
 }
+
 
 function pintarResum() {
-  // TODO 4: Calcula total, enllestides, pendents, pes pendent i
-  // calcularCarregaTorn(estat.tornActiu). Actualitza amb textContent:
-  // #totalCartes, #totalEnllestides, #totalPendents, #pesPendent i
-  // #carregaTorn (format "X / " + CAPACITAT_TORN).
+  // Calcula els totals de la nit i els pinta al resum del DOM; no modifica estat ni retorna res.
+
+  let total = CARTES.length;
+  let enllestides = estat.enllestides.length;
+  let pendents = total - enllestides;
+  let pesPendent = 0;
+
+  for (const carta of CARTES) {
+    if (estat.enllestides.indexOf(carta.id) === -1) {
+      pesPendent = pesPendent + carta.pesKg;
+    }
+  }
+
+  let carrega = calcularCarregaTorn(estat.tornActiu);
+
+  document.querySelector("#totalCartes").textContent = total;
+  document.querySelector("#totalEnllestides").textContent = enllestides;
+  document.querySelector("#totalPendents").textContent = pendents;
+  document.querySelector("#pesPendent").textContent = pesPendent;
+  document.querySelector("#carregaTorn").textContent = carrega + " / " + CAPACITAT_TORN;
+
 }
 
+
+
 function pintarInventari() {
-  // TODO 4: Per a cada clau de CLAUS_INVENTARI, actualitza amb textContent
-  // l'element indicat a SELECTORS_INVENTARI amb estat.inventari[clau].
+  // Actualitza al DOM l'estoc restant de cada material de l'inventari; no modifica estat ni retorna res.
+
+  for (const clau of CLAUS_INVENTARI) {
+    document.querySelector(SELECTORS_INVENTARI[clau]).textContent = estat.inventari[clau];
+  }
+
 }
 
 function pintarProgresDistrictes() {
-  // TODO 5: Buida #progresDistrictes (sense innerHTML).
-  // Per a cada districte de DISTRICTES (excepte "Tots"), compta les seves
-  // cartes enllestides, el total i el pes pendent amb bucles.
-  // Crea un li.progres__item amb:
-  //   - span.progres__nom amb el nom del districte
-  //   - span.progres__detall amb "X / Y enllestides · Z kg pendents"
+  // Compta i pinta al DOM el progrés i el pes pendent de cada districte; no modifica estat ni retorna res.
+
+  let llista = document.querySelector("#progresDistrictes"); 
+  llista.textContent = "";
+
+  for (const districte of DISTRICTES) {
+    if (districte === "Tots") {
+      continue;
+    }
+
+    let total = 0;
+    let enllestides = 0;
+    let pesPendent = 0;
+
+    for (const carta of CARTES) {
+
+      if (carta.districte === districte) {
+        total = total + 1;
+
+        if (estat.enllestides.indexOf(carta.id) !== -1) {
+          enllestides = enllestides + 1;
+
+        } else {
+          pesPendent = pesPendent + carta.pesKg;
+        }
+      }
+    }
+    let item = document.createElement("li");
+    item.className = "progres__item";
+
+    let nom = document.createElement("span");
+    nom.className = "progres__nom";
+    nom.textContent = districte;
+
+    let detall = document.createElement("span");
+    detall.className = "progres__detall";
+    detall.textContent = enllestides + " / " + total + " enllestides · " + pesPendent + " kg pendents";
+
+    item.appendChild(nom);
+    item.appendChild(detall);
+    llista.appendChild(item);
+  }
+
 }
 
 function pintarHistorial() {
-  // TODO 5: Buida #llistaHistorial (sense innerHTML).
-  // Si estat.historial és buit, afegeix un li.historial__buit amb el text
-  // "Encara no hi ha cap acció registrada."
-  // Si no, crea un li amb textContent per a cada acció.
+  // Pinta al DOM la llista d'accions de l'historial o un avís si està buit; no modifica estat ni retorna res.
+
+  let llista = document.querySelector("#llistaHistorial")
+  llista.textContent = "";
+
+  if (estat.historial.length) === 0 {
+
+    let itemBuit = document.createElement("li");
+    itemBuit.className = "historial__buit";
+    itemBuit.textContent = "Encara no hi ha cap acció registrada.";
+    llista.appendChild(itemBuit);
+
+  } else {
+    
+    for (const accio of estat.historial) {
+      let item = document.createElement("li");
+      item.textContent = accio;
+      llista.appendChild(item);
+    }
+  }
 }
 
 
