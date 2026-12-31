@@ -4,4 +4,6 @@ He decidit sortir ràpid de carregarEstat() amb un return si no hi ha res desat 
 
 **29/12/2026:** Avui he completat els filtres de torn, districte, prioritat i cerca (pintarCartes), afegint també el canvi visual dels botons. Per a l'ordenació de la Tasca 3 sense fer servir sort(), he decidit crear dos bucles de for anidats que el que fan es recórrer el valors posibles, y despres comprobar si la prioritat o el pes coincideixen i afegir-les a la nova llista, mantenint així l'ordre original en cas d'empat.
 
+**30/12/2026:** Avui he completat les tasques 4 i 5, amb les seves funcions que modifiquen el resum, l'inventari, el progres per districte i l'historial. Com deia l'enunciat vaig buidar les llistes sense fer servir innerHtml, fent un .textContent = "" i vaig interioritzar molt més els conceptes de <li> i <span> juntament amb createElement() , className i appendChild().
+
 
