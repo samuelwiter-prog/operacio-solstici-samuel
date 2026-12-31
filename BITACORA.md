@@ -6,4 +6,6 @@ He decidit sortir ràpid de carregarEstat() amb un return si no hi ha res desat 
 
 **30/12/2026:** Avui he completat les tasques 4 i 5, amb les seves funcions que modifiquen el resum, l'inventari, el progres per districte i l'historial. Com deia l'enunciat vaig buidar les llistes sense fer servir innerHtml, fent un .textContent = "" i vaig interioritzar molt més els conceptes de (<li> i <span>) juntament amb createElement() , className i appendChild().
 
+**01/01/2027:** Avui he conectat els filtres amb event.target.value i la logica de marcar/desfer cartes a alternarEnllestida(). He après a fer servir addEventListener amb la funcio de la fletxa per posar en espera una accio. També controlo que no se superin els 25 kg ni falti estoc abans de marcar una carta, i guardo les 8 últimes accions a l'historial.
+
 
